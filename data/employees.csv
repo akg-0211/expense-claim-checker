@@ -1,0 +1,21 @@
+employee_id,name,grade,department
+E001,Rohan Verma,G1,ops
+E002,Neha Kulkarni,G1,sales
+E003,Imran Sheikh,G1,hr
+E004,Divya Nair,G1,engineering
+E005,Karan Malhotra,G2,sales
+E006,Sneha Iyer,G2,engineering
+E007,Aditya Joshi,G2,finance
+E008,Pooja Bansal,G2,ops
+E009,Faisal Qureshi,G2,sales
+E010,Meera Deshpande,G3,engineering
+E011,Vikram Rathore,G3,sales
+E012,Anjali Menon,G3,finance
+E013,Sandeep Pillai,G3,ops
+E014,Tanvi Shah,G3,hr
+E015,Harish Reddy,G4,engineering
+E016,Kavita Sinha,G4,sales
+E017,Nikhil Bhatt,G4,finance
+E018,Lakshmi Narayan,G4,ops
+E019,Rajiv Chopra,G5,sales
+E020,Shalini Dutta,G5,finance
