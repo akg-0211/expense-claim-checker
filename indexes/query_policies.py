@@ -4,7 +4,7 @@ import chromadb
 from chromadb.config import Settings
 from sentence_transformers import SentenceTransformer
 
-DB_DIR = Path(__file__).resolve().parent / "chroma_db"
+DB_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
 COLLECTION = "policies"
 TOP_K = 3
 QUERIES = [

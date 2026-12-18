@@ -7,7 +7,7 @@ from pathlib import Path
 from src.rules import decide, LIMITS
 
 SEED = 42
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 random.seed(SEED)
 
 with open(ROOT / "data" / "employees.csv", newline="", encoding="utf-8") as f:

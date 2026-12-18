@@ -7,7 +7,7 @@ from sentence_transformers import SentenceTransformer
 
 from src.chunking import load_policy_chunks
 
-DB_DIR = Path(__file__).resolve().parent / "chroma_db"
+DB_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
 COLLECTION = "policies"
 
 # 1) chunks + embeddings (har baar dobara bante hain: 63 chunks ke liye kuch second ka kaam)

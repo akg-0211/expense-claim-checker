@@ -7,7 +7,7 @@ from sentence_transformers import SentenceTransformer
 
 from src.rules import DATA_DIR
 
-DB_DIR = Path(__file__).resolve().parent / "chroma_db"
+DB_DIR = Path(__file__).resolve().parent.parent / "chroma_db"
 COLLECTION = "past_claims"
 DEMO_ID = "C013"                       # G1 ka prospect-lunch claim (reject hua tha)
 
