@@ -1,10 +1,11 @@
 import sys
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 
 from src.graph import build_graph, ORACLE
 
 SLEEP = 2          # free tier ki rate limit se bachne ke liye har call ke baad rukna
+FIELDS = ["amount", "expense_type", "has_receipt", "purpose_clear", "flags"]
 
 
 def truth_fields(row):
@@ -13,10 +14,24 @@ def truth_fields(row):
             "flags": sorted(f for f in row["flags"].split("|") if f)}
 
 
-def pick_ids(mode):
-    test = [r for r in ORACLE.values() if r["claim_id"].startswith("T")]
+def error_kind(agent, truth):
+    if agent == truth:
+        return None
+    if agent == "approve":
+        return "false approve (unsafe)"
+    if agent == "reject":
+        return "false reject (employee ka nuksaan)"
+    return "extra human review (safe)"
+
+
+def pick_ids(mode, limit):
+    rows = list(ORACLE.values())
+    test = [r for r in rows if r["claim_id"].startswith("T")]
     if mode == "test":
         return [r["claim_id"] for r in test]
+    if mode == "past":      # dev set: yahan galtiyan dekho, prompt/guard yahin tune karo
+        ids = [r["claim_id"] for r in rows if r["claim_id"].startswith("C")]
+        return ids[:limit] if limit else ids
     return ["C001", "C002", "C014",
             next(r["claim_id"] for r in test if "lost_receipt_declaration" in r["flags"]),
             next(r["claim_id"] for r in test if r.get("case_kind") == "trap"),
@@ -24,10 +39,12 @@ def pick_ids(mode):
 
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "demo"
-ids = pick_ids(mode)
+limit = int(sys.argv[2]) if len(sys.argv) > 2 else None
+ids = pick_ids(mode, limit)
 app = build_graph()                      # default = asli LLM extract
 
-field_ok, extracted_n, decision_ok = Counter(), 0, 0
+ok_extracted, extracted_n, decision_ok = Counter(), 0, 0
+errors = defaultdict(list)
 for cid in ids:
     row = ORACLE[cid]
     truth = truth_fields(row)
@@ -40,16 +57,21 @@ for cid in ids:
     else:
         extracted_n += 1
         for k, v in truth.items():
-            field_ok[k] += got[k] == v
+            ok_extracted[k] += got[k] == v
             if got[k] != v:
                 print(f"  MISMATCH {k}: llm={got[k]!r} truth={v!r}")
-    ok = out["decision"] == row["decision"]
-    decision_ok += ok
-    print(f"  decision: agent={out['decision']} truth={row['decision']} {'OK' if ok else 'WRONG'} | {out['reason']}")
+    kind = error_kind(out["decision"], row["decision"])
+    decision_ok += kind is None
+    if kind:
+        errors[kind].append(cid)
+    print(f"  decision: agent={out['decision']} truth={row['decision']} {'OK' if kind is None else 'WRONG'} | {out['reason']}")
     time.sleep(SLEEP)
 
+n = len(ids)
 print("=" * 70)
-print(f"claims: {len(ids)} | extraction succeeded: {extracted_n}")
-for k in ["amount", "expense_type", "has_receipt", "purpose_clear", "flags"]:
-    print(f"  {k:14} correct: {field_ok[k]}/{extracted_n}")
-print(f"final decision correct: {decision_ok}/{len(ids)}")
+print(f"claims: {n} | extraction succeeded: {extracted_n} | failed (sent to human): {n - extracted_n}")
+print(f"  {'field':14} {'of extracted':>13} {'of all claims (failed = wrong)':>32}")
+for k in FIELDS:
+    print(f"  {k:14} {ok_extracted[k]:>6}/{extracted_n:<6} {ok_extracted[k]:>16}/{n}")
+print(f"final decision correct: {decision_ok}/{n}")
+print("errors by kind:", {k: v for k, v in errors.items()} or "none")
