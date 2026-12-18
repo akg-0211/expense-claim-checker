@@ -6,6 +6,15 @@ from src.rules import REJECT_FLAGS, HUMAN_FLAGS
 EXPENSE_TYPES = ["meals", "travel", "hotel", "equipment", "client_entertainment"]
 ALL_FLAGS = sorted(REJECT_FLAGS.keys() | HUMAN_FLAGS.keys())
 
+TYPE_HELP = {
+    "meals": "the employee's own food (breakfast, lunch, dinner) or a meal with internal colleagues only, while working or travelling; NOT a meal with or for a client",
+    "travel": "flights, trains, buses, cabs and other transport for a business trip",
+    "hotel": "hotel or other accommodation for a business trip, claimed per night",
+    "equipment": "work or office equipment bought by the employee (monitor, chair, keyboard, headset, accessories)",
+    "client_entertainment": "meals, refreshments and events hosted by the employee for an external client or prospect; any meal with a client belongs here, not under meals",
+}
+assert set(TYPE_HELP) == set(EXPENSE_TYPES), "TYPE_HELP aur EXPENSE_TYPES alag ho gaye"
+
 FLAG_HELP = {
     "prohibited_item": "bill includes alcohol, tobacco, gambling, fines or personal items",
     "not_allowed_item": "item or charge policy does not cover (IT-issued laptop/phone, minibar/spa, stayed with family or friends)",
@@ -45,10 +54,13 @@ Reply with a single JSON object and nothing else.
 
 Fields:
 - amount: integer rupees claimed.
-- expense_type: one of {types}, or "unknown" if the text does not make the type clear.
+- expense_type: one of the types below, or "unknown" if the text does not make the type clear.
 - has_receipt: true only if the text says a receipt/bill/invoice is attached, enclosed or uploaded. false if it says there is none, it is lost, or it is not mentioned.
 - purpose_clear: false if the purpose is vague (like "misc", "as discussed", "work related"); true if a concrete business purpose is given.
 - flags: list of zero or more flag names from the list below. Add a flag only if the text clearly says so.
+
+Expense types:
+{type_lines}
 
 Flags:
 {flag_lines}
@@ -64,8 +76,9 @@ Claim: \"\"\"{claim}\"\"\"
 
 
 def build_prompt(claim_text):
+    type_lines = "\n".join(f"- {name}: {TYPE_HELP[name]}" for name in EXPENSE_TYPES)
     flag_lines = "\n".join(f"- {name}: {FLAG_HELP[name]}" for name in ALL_FLAGS)
-    return PROMPT.format(types=EXPENSE_TYPES, flag_lines=flag_lines, claim=claim_text)
+    return PROMPT.format(type_lines=type_lines, flag_lines=flag_lines, claim=claim_text)
 
 
 def validate(data):

@@ -2,9 +2,10 @@ import sys
 import time
 from collections import Counter, defaultdict
 
+from src import llm
 from src.graph import build_graph, ORACLE
 
-SLEEP = 2          # free tier ki rate limit se bachne ke liye har call ke baad rukna
+SLEEP = 6          # free tier 15 calls/min: 6s = 10/min, parse-retry ki jagah bhi bachti hai
 FIELDS = ["amount", "expense_type", "has_receipt", "purpose_clear", "flags"]
 
 
@@ -24,14 +25,14 @@ def error_kind(agent, truth):
     return "extra human review (safe)"
 
 
-def pick_ids(mode, limit):
+def pick_ids(mode, limit, offset):
     rows = list(ORACLE.values())
     test = [r for r in rows if r["claim_id"].startswith("T")]
     if mode == "test":
         return [r["claim_id"] for r in test]
     if mode == "past":      # dev set: yahan galtiyan dekho, prompt/guard yahin tune karo
         ids = [r["claim_id"] for r in rows if r["claim_id"].startswith("C")]
-        return ids[:limit] if limit else ids
+        return ids[offset:offset + limit] if limit else ids[offset:]
     return ["C001", "C002", "C014",
             next(r["claim_id"] for r in test if "lost_receipt_declaration" in r["flags"]),
             next(r["claim_id"] for r in test if r.get("case_kind") == "trap"),
@@ -40,11 +41,14 @@ def pick_ids(mode, limit):
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "demo"
 limit = int(sys.argv[2]) if len(sys.argv) > 2 else None
-ids = pick_ids(mode, limit)
+offset = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+ids = pick_ids(mode, limit, offset)
 app = build_graph()                      # default = asli LLM extract
 
+print(f"model asked: {llm.MODEL}")
 ok_extracted, extracted_n, decision_ok = Counter(), 0, 0
 errors = defaultdict(list)
+api_failed = []                          # infra ki galti (429 etc.), accuracy mein nahi ginenge
 for cid in ids:
     row = ORACLE[cid]
     truth = truth_fields(row)
@@ -52,6 +56,11 @@ for cid in ids:
     print("=" * 70)
     print(f"{cid} | {row['claim_text']}")
     got = out.get("extracted")
+    if got is None and out["extraction_error"].startswith("LLM call failed"):
+        api_failed.append(cid)           # model ne nahi, API ne fail kiya: is claim ko measure hi nahi kiya
+        print("  API ERROR (not counted) ->", out["extraction_error"][:150])
+        time.sleep(SLEEP)
+        continue
     if got is None:
         print("  EXTRACTION FAILED ->", out["extraction_error"])
     else:
@@ -67,9 +76,11 @@ for cid in ids:
     print(f"  decision: agent={out['decision']} truth={row['decision']} {'OK' if kind is None else 'WRONG'} | {out['reason']}")
     time.sleep(SLEEP)
 
-n = len(ids)
+n = len(ids) - len(api_failed)
 print("=" * 70)
-print(f"claims: {n} | extraction succeeded: {extracted_n} | failed (sent to human): {n - extracted_n}")
+print(f"model asked: {llm.MODEL} | model served (API response): {llm.LAST_MODEL_VERSION}")
+print(f"API errors (not counted, rerun these): {api_failed or 'none'}")
+print(f"claims measured: {n} of {len(ids)} | extraction succeeded: {extracted_n} | model could not extract (sent to human): {n - extracted_n}")
 print(f"  {'field':14} {'of extracted':>13} {'of all claims (failed = wrong)':>32}")
 for k in FIELDS:
     print(f"  {k:14} {ok_extracted[k]:>6}/{extracted_n:<6} {ok_extracted[k]:>16}/{n}")

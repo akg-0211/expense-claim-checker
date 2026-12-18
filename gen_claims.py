@@ -16,11 +16,11 @@ with open(ROOT / "data" / "employees.csv", newline="", encoding="utf-8") as f:
 # ---------------------------------------------------------------- text pieces
 PURPOSE_CLEAR = {
     "meals": [
-        "Lunch during client site visit",
+        "Lunch with my own team during release night",
         "Dinner while travelling for audit",
         "Team lunch after sprint release",
-        "Working lunch at vendor office",
-        "lunch at customer plant visit in Pune",
+        "Working lunch with my own team at the office during audit prep",
+        "lunch during internal training in Pune",
     ],
     "travel": [
         "Flight Delhi to Mumbai for client meeting",
