@@ -18,6 +18,7 @@ class ClaimState(TypedDict, total=False):
     grade: str
     policy_chunks: list      # reviewer ke liye: sabse relevant policy sections (Chroma 'policies')
     similar_claims: list     # reviewer ke liye: milte-julte purane claims (Chroma 'past_claims')
+    policy_question: str     # policy cabinet se kya poocha gaya (reviewer ko dikhane / check ke liye)
     retrieval_note: str      # retrieval fail hua to wajah
     decision: str
     reason: str
@@ -80,12 +81,17 @@ def route(state: ClaimState):
 def retrieve(state: ClaimState):
     """Reviewer ka folder banata hai. Fail hua to khaali folder + wajah; claim phir bhi human ko jaata hai."""
     try:
-        policy_chunks, similar = retrieval.find_context(state["claim_text"], state["claim_id"])
-        return {"policy_chunks": policy_chunks, "similar_claims": similar}
+        extracted, reason = state.get("extracted"), state.get("reason")
+        question = None                   # extraction fail hua to type/reason nahi, claim text se poochenge
+        if extracted and reason:
+            question = retrieval.policy_query(extracted["expense_type"], reason)
+        policy_chunks, similar = retrieval.find_context(
+            state["claim_text"], state["claim_id"], policy_question=question)
+        return {"policy_chunks": policy_chunks, "similar_claims": similar,
+                "policy_question": question or "(claim text)"}
     except Exception as e:                # fail-safe: retrieval ki wajah se claim atakna nahi chahiye
         return {"policy_chunks": [], "similar_claims": [],
                 "retrieval_note": f"retrieval unavailable: {type(e).__name__}: {e}"}
-
 
 def human_review(state: ClaimState):
     if state.get("extraction_error"):     # rules tak pahunche hi nahi

@@ -3,6 +3,8 @@
 Ye sirf HUMAN reviewer ke kaam aata hai. decide() isse kuch nahi leta.
 Heavy cheezein (MiniLM, Chroma) pehli baar zaroorat padne par load hoti hain, import par nahi.
 """
+import re
+
 from src.rules import DATA_DIR
 
 CHROMA_DIR = DATA_DIR.parent / "chroma_db"
@@ -36,12 +38,20 @@ def embed(text):
     return _model().encode([text], normalize_embeddings=True)[0].tolist()
 
 
-def find_context(claim_text, claim_id, k=TOP_K):
+def policy_query(expense_type, reason):
+    """Way D (experiment 1b): type + rules ka reason, bade numbers hata kar."""
+    reason = re.sub(r"\d{3,}", "", reason or "")
+    reason = re.sub(r"\s+", " ", reason).strip()
+    return f'{expense_type.replace("_", " ")} claim, {reason}'
+
+
+def find_context(claim_text, claim_id, k=TOP_K, policy_question=None):
     """Returns (policy_chunks, similar_claims). Dono list of dict, sabse paas wala pehle."""
     policies, claims = _collections()
-    vec = embed(claim_text)               # ek baar embed, dono collections mein use
+    vec = embed(claim_text)               # purane claims dhundhne ke liye
+    pvec = embed(policy_question) if policy_question else vec    # policy ke liye alag sawaal
 
-    p = policies.query(query_embeddings=[vec], n_results=k,
+    p = policies.query(query_embeddings=[pvec], n_results=k,
                        include=["documents", "metadatas", "distances"])
     policy_chunks = [
         {"id": i, "policy": m["policy"], "section": m["section"],

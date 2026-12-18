@@ -50,6 +50,12 @@ if failed:
 print(f"folders with 3 policy + 3 similar: {len(full)} of {n_human}")
 print(f"own claim inside its own similar list: {len(leaks)}   {leaks}")
 
+print("\n---- Check 4: experiment 1b jaisa hi score aana chahiye (tumhare run mein 33 of 35)")
+key = {k["claim_id"]: set(k["right_pages"].split("|")) for k in graph._read("policy_answer_key.csv")}
+past_h = [o for o in human_outs if o["claim_id"] in key]
+hits = sum(bool({p["id"] for p in o["policy_chunks"]} & key[o["claim_id"]]) for o in past_h)
+print(f"right policy page in top 3: {hits} of {len(past_h)}")
+
 # ---- 3 reviewer packets, sirf PURANE claims se (test claims nahi dekhte)
 print("\n---- 3 reviewer packets (sirf past claims)")
 seen_reasons, shown = set(), 0
@@ -61,6 +67,7 @@ for o in human_outs:
     print("=" * 72)
     print(f"{o['claim_id']} | grade {o['grade']} | {o['claim_text'][:90]}")
     print(f"rules said: human | {o['reason']}")
+    print(f"policy question: {o.get('policy_question')}")
     print("policy sections to read:")
     for p in o["policy_chunks"]:
         print(f"   {p['dist']:.3f} | {p['policy']} -> {p['section']}")
