@@ -1,0 +1,36 @@
+claim_id,expense_type,reason,right_pages
+C014,meals,receipt missing; purpose unclear,01_meals::4|06_receipts_and_approvals::2
+C017,equipment,amount 43220 slightly over limit 40000,04_equipment::8|08_exceptions_and_escalation::6
+C021,travel,amount 8570 slightly over limit 8000,02_travel::6|08_exceptions_and_escalation::6
+C022,travel,prior approval needed but not shown,02_travel::4
+C025,equipment,receipt missing,04_equipment::5|06_receipts_and_approvals::2
+C027,equipment,multiple items without separate prices,04_equipment::6
+C031,hotel,claim older than 30 days,06_receipts_and_approvals::5
+C032,meals,purpose unclear,01_meals::4
+C037,client_entertainment,guest list missing,05_client_entertainment::4
+C039,meals,amount 850 slightly over limit 800,01_meals::5|08_exceptions_and_escalation::6
+C046,travel,amount 20730 slightly over limit 20000,02_travel::6|08_exceptions_and_escalation::6
+C047,client_entertainment,mixed bill (prohibited + allowed items),07_prohibited_expenses::3
+C048,hotel,amount 3760 slightly over limit 3500,03_hotel::5|08_exceptions_and_escalation::6
+C054,meals,amount 1650 slightly over limit 1500,01_meals::5|08_exceptions_and_escalation::6
+C056,equipment,multiple items without separate prices; amount 10230 slightly over limit 10000,04_equipment::6|04_equipment::8|08_exceptions_and_escalation::6
+C057,hotel,prior approval needed but not shown,03_hotel::6
+C058,travel,purpose unclear,02_travel::5
+C059,hotel,amount 2680 slightly over limit 2500; purpose unclear,03_hotel::5|08_exceptions_and_escalation::6|03_hotel::4
+C060,hotel,receipt missing,03_hotel::4|06_receipts_and_approvals::2
+C062,travel,prior approval needed but not shown,02_travel::4
+C063,travel,receipt missing,02_travel::5|06_receipts_and_approvals::2
+C064,hotel,"receipt lost, declaration given; receipt missing",06_receipts_and_approvals::4
+C068,travel,claim older than 30 days; receipt missing,06_receipts_and_approvals::5|02_travel::5|06_receipts_and_approvals::2
+C076,hotel,amount 2750 slightly over limit 2500,03_hotel::5|08_exceptions_and_escalation::6
+C080,meals,receipt missing,01_meals::4|06_receipts_and_approvals::2
+C083,meals,"receipt lost, declaration given; receipt missing",06_receipts_and_approvals::4
+C085,travel,claim older than 30 days,06_receipts_and_approvals::5
+C086,equipment,purpose unclear,04_equipment::5
+C089,client_entertainment,amount 6600 slightly over limit 6000,05_client_entertainment::6|08_exceptions_and_escalation::6
+C090,hotel,amount 2670 slightly over limit 2500,03_hotel::5|08_exceptions_and_escalation::6
+C092,hotel,receipt missing,03_hotel::4|06_receipts_and_approvals::2
+C093,client_entertainment,amount 6430 slightly over limit 6000,05_client_entertainment::6|08_exceptions_and_escalation::6
+C094,meals,amount 620 slightly over limit 600,01_meals::5|08_exceptions_and_escalation::6
+C096,client_entertainment,guest list missing,05_client_entertainment::4
+C097,travel,amount 13200 slightly over limit 12000,02_travel::6|08_exceptions_and_escalation::6
