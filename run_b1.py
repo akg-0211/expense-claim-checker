@@ -1,9 +1,9 @@
 from collections import Counter
 
-from src.graph import build_graph, ORACLE
+from src.graph import build_graph, extract_oracle, ORACLE
 
-app = build_graph()
 
+app = build_graph(extract_node=extract_oracle)
 
 def start_state(row):
     return {"claim_id": row["claim_id"], "employee_id": row["employee_id"], "claim_text": row["claim_text"]}
