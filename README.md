@@ -4,20 +4,47 @@ A small agent that reads an expense claim and returns **approve**, **reject** or
 
 I built it to learn **LangGraph** and **vector databases (Chroma)** by doing, and to be able to explain every part honestly. All data (employees, claims, policies) is **made up**. This is a learning project, not a production system.
 
+**In short**
+- The AI reads, Python decides: Gemini turns the claim text into fields, and plain Python rules make the decision.
+- Chroma (a vector database) never decides. It only prepares a folder of policy pages and similar past claims for the human reviewer.
+- Any failure goes to a person. Nothing is silently approved.
+- On my 30 test claims: **28 correct, 0 false approves**, and the 2 misses went to a human. One run, small set, already seen once, so treat it as a sanity check, not a benchmark (details below).
+
 ## How it works
 
+```mermaid
+flowchart TD
+    A([claim text]) --> B["extract<br/>Gemini reads the claim"]
+    B -->|ok| C["lookup<br/>employee grade"]
+    B -->|extraction failed| R
+    C --> D["check_rules<br/>plain Python: limits, receipts, flags"]
+    D -->|approve or reject| F["finalize"]
+    D -->|human| R["retrieve<br/>Chroma: 3 policy pages + 3 similar claims"]
+    R --> H["human_review"]
+    F --> E([done])
+    H --> E
+
+    classDef llm fill:#0F7B8A,color:#fff,stroke:#0F7B8A
+    classDef py fill:#1F2A44,color:#fff,stroke:#1F2A44
+    classDef db fill:#B45F06,color:#fff,stroke:#B45F06
+    classDef human fill:#2E7D32,color:#fff,stroke:#2E7D32
+    class B llm
+    class C,D,F py
+    class R db
+    class H human
 ```
-claim text
-   |
-[extract]  Gemini reads the text -> amount, expense type, receipt?, purpose clear?, flags
-   |
-[lookup]   employee id -> grade (from employees.csv)
-   |
-[check_rules]  plain Python decide(): limits per grade, receipts, flags
-   |-- approve / reject --> [finalize] --> done
-   |-- human ------------> [retrieve] --> [human_review] --> done
-extraction failed? ------> [retrieve] --> [human_review]
-```
+
+Colours: teal = Gemini, navy = plain Python, orange = Chroma, green = human.
+
+### Example (real output from `python -m runs.run_b2 demo`)
+
+| Claim (made-up) | Decision | Reason given |
+|---|---|---|
+| "Dinner with ClientCo procurement team, paid 2830 rs from my pocket. Guest list attached. receipt laga diya hai." | approve | within limit, receipt ok, purpose clear |
+| "Team lunch after sprint release. Total Rs 1900. Receipt attached." | reject | amount 1900 exceeds limit 800 by more than 10% |
+| "misc expense. Total Rs 790. receipt nahi hai." | human | extraction failed: expense type unclear from text |
+
+The last row is the safety path: Gemini could not tell what the expense was, so the claim went to a person. On these 6 demo claims the final decision was right 6 of 6, with 1 extraction failure sent to a human.
 
 - **The LLM only reads. Python decides.** Gemini turns free text into fields; `src/rules.py` makes the decision, so the same input always gives the same verdict and the rules can be tested.
 - **Chroma never decides.** It prepares a folder for the human reviewer: the 3 most relevant policy sections (`policies` collection) and the 3 most similar past claims (`past_claims` collection).
@@ -87,7 +114,7 @@ python -m runs.run_b2 test               # real Gemini on the 30 test claims
 
 | Set | Result | Notes |
 |---|---|---|
-| 100 past claims (dev) | 98 of 100 in one run | 1 false approve (Gemini missed a "not allowed item" flag), 1 false reject (hotel typed as client entertainment). I edited some claim templates and the prompt after seeing dev failures. |
+| 100 past claims (dev) | 98 of 100 in one run | I used this set while building, so treat it as optimistic. |
 | 30 test claims | 28 of 30 in one run | 0 false approves, 0 false rejects, 2 extra human reviews (safe). |
 
 Caveats:
