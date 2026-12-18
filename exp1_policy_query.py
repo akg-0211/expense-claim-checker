@@ -8,6 +8,7 @@ Score: top 3 mein koi bhi 'sahi page' (data/policy_answer_key.csv) aaya to hit.
 Sirf 35 dev human claims. Key pehle se locked hai.
 """
 import csv
+import re
 
 from src import retrieval
 from src.rules import DATA_DIR
@@ -60,8 +61,14 @@ def way_c(c):
                where={"file": {"$in": files_for(c["expense_type"])}})
 
 
-WAYS = {"A claim text only": way_a, "B + rule reason": way_b, "C B + filter": way_c}
+def way_d(c):
+    # sirf type + reason, numbers hata kar. Claim text bhi nahi.
+    reason = re.sub(r"\d{3,}", "", c["reason"])
+    reason = re.sub(r"\s+", " ", reason).strip()
+    return ask(f'{c["expense_type"].replace("_", " ")} claim, {reason}')
 
+
+WAYS = {"A claim text only": way_a, "B + rule reason": way_b, "C B + filter": way_c,"D type+reason only": way_d}
 
 def group(reason):
     if "receipt lost" in reason:
