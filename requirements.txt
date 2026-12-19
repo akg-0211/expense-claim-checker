@@ -54,6 +54,7 @@ langgraph-sdk==0.4.17
 langsmith==0.17.0
 markdown-it-py==4.4.0
 MarkupSafe==3.0.4
+mcp==2.4.0
 mdurl==0.1.2
 meteorjson==3.13.0
 mmh3==5.3.2
