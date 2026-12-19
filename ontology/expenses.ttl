@@ -1,0 +1,221 @@
+@prefix ex: <http://example.org/expense#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+ex:Decision a rdfs:Class .
+
+ex:ExpenseType a rdfs:Class .
+
+ex:Flag a rdfs:Class .
+
+ex:Grade a rdfs:Class .
+
+ex:Limit a rdfs:Class .
+
+ex:approve a ex:Decision .
+
+ex:duplicate a ex:Flag ;
+    ex:leadsTo ex:reject .
+
+ex:guest_list_missing a ex:Flag ;
+    ex:leadsTo ex:human .
+
+ex:items_without_prices a ex:Flag ;
+    ex:leadsTo ex:human .
+
+ex:limit_G1_client_entertainment a ex:Limit ;
+    ex:amountInr 0 ;
+    ex:forExpenseType ex:client_entertainment ;
+    ex:forGrade ex:G1 .
+
+ex:limit_G1_equipment a ex:Limit ;
+    ex:amountInr 5000 ;
+    ex:forExpenseType ex:equipment ;
+    ex:forGrade ex:G1 .
+
+ex:limit_G1_hotel a ex:Limit ;
+    ex:amountInr 2500 ;
+    ex:forExpenseType ex:hotel ;
+    ex:forGrade ex:G1 .
+
+ex:limit_G1_meals a ex:Limit ;
+    ex:amountInr 600 ;
+    ex:forExpenseType ex:meals ;
+    ex:forGrade ex:G1 .
+
+ex:limit_G1_travel a ex:Limit ;
+    ex:amountInr 5000 ;
+    ex:forExpenseType ex:travel ;
+    ex:forGrade ex:G1 .
+
+ex:limit_G2_client_entertainment a ex:Limit ;
+    ex:amountInr 1500 ;
+    ex:forExpenseType ex:client_entertainment ;
+    ex:forGrade ex:G2 .
+
+ex:limit_G2_equipment a ex:Limit ;
+    ex:amountInr 10000 ;
+    ex:forExpenseType ex:equipment ;
+    ex:forGrade ex:G2 .
+
+ex:limit_G2_hotel a ex:Limit ;
+    ex:amountInr 3500 ;
+    ex:forExpenseType ex:hotel ;
+    ex:forGrade ex:G2 .
+
+ex:limit_G2_meals a ex:Limit ;
+    ex:amountInr 800 ;
+    ex:forExpenseType ex:meals ;
+    ex:forGrade ex:G2 .
+
+ex:limit_G2_travel a ex:Limit ;
+    ex:amountInr 8000 ;
+    ex:forExpenseType ex:travel ;
+    ex:forGrade ex:G2 .
+
+ex:limit_G3_client_entertainment a ex:Limit ;
+    ex:amountInr 3000 ;
+    ex:forExpenseType ex:client_entertainment ;
+    ex:forGrade ex:G3 .
+
+ex:limit_G3_equipment a ex:Limit ;
+    ex:amountInr 20000 ;
+    ex:forExpenseType ex:equipment ;
+    ex:forGrade ex:G3 .
+
+ex:limit_G3_hotel a ex:Limit ;
+    ex:amountInr 5000 ;
+    ex:forExpenseType ex:hotel ;
+    ex:forGrade ex:G3 .
+
+ex:limit_G3_meals a ex:Limit ;
+    ex:amountInr 1000 ;
+    ex:forExpenseType ex:meals ;
+    ex:forGrade ex:G3 .
+
+ex:limit_G3_travel a ex:Limit ;
+    ex:amountInr 12000 ;
+    ex:forExpenseType ex:travel ;
+    ex:forGrade ex:G3 .
+
+ex:limit_G4_client_entertainment a ex:Limit ;
+    ex:amountInr 6000 ;
+    ex:forExpenseType ex:client_entertainment ;
+    ex:forGrade ex:G4 .
+
+ex:limit_G4_equipment a ex:Limit ;
+    ex:amountInr 40000 ;
+    ex:forExpenseType ex:equipment ;
+    ex:forGrade ex:G4 .
+
+ex:limit_G4_hotel a ex:Limit ;
+    ex:amountInr 7000 ;
+    ex:forExpenseType ex:hotel ;
+    ex:forGrade ex:G4 .
+
+ex:limit_G4_meals a ex:Limit ;
+    ex:amountInr 1500 ;
+    ex:forExpenseType ex:meals ;
+    ex:forGrade ex:G4 .
+
+ex:limit_G4_travel a ex:Limit ;
+    ex:amountInr 20000 ;
+    ex:forExpenseType ex:travel ;
+    ex:forGrade ex:G4 .
+
+ex:limit_G5_client_entertainment a ex:Limit ;
+    ex:amountInr 12000 ;
+    ex:forExpenseType ex:client_entertainment ;
+    ex:forGrade ex:G5 .
+
+ex:limit_G5_equipment a ex:Limit ;
+    ex:amountInr 75000 ;
+    ex:forExpenseType ex:equipment ;
+    ex:forGrade ex:G5 .
+
+ex:limit_G5_hotel a ex:Limit ;
+    ex:amountInr 10000 ;
+    ex:forExpenseType ex:hotel ;
+    ex:forGrade ex:G5 .
+
+ex:limit_G5_meals a ex:Limit ;
+    ex:amountInr 2000 ;
+    ex:forExpenseType ex:meals ;
+    ex:forGrade ex:G5 .
+
+ex:limit_G5_travel a ex:Limit ;
+    ex:amountInr 35000 ;
+    ex:forExpenseType ex:travel ;
+    ex:forGrade ex:G5 .
+
+ex:lost_receipt_declaration a ex:Flag ;
+    ex:leadsTo ex:human .
+
+ex:mixed_bill a ex:Flag ;
+    ex:leadsTo ex:human .
+
+ex:not_allowed_item a ex:Flag ;
+    ex:leadsTo ex:reject .
+
+ex:prior_approval_missing a ex:Flag ;
+    ex:leadsTo ex:human .
+
+ex:prohibited_item a ex:Flag ;
+    ex:leadsTo ex:reject .
+
+ex:too_old a ex:Flag ;
+    ex:leadsTo ex:human .
+
+ex:reject a ex:Decision .
+
+ex:G1 a ex:Grade ;
+    rdfs:label "G1" ;
+    ex:mayClaim ex:equipment,
+        ex:hotel,
+        ex:meals,
+        ex:travel .
+
+ex:G2 a ex:Grade ;
+    rdfs:label "G2" ;
+    ex:mayClaim ex:client_entertainment,
+        ex:equipment,
+        ex:hotel,
+        ex:meals,
+        ex:travel .
+
+ex:G3 a ex:Grade ;
+    rdfs:label "G3" ;
+    ex:mayClaim ex:client_entertainment,
+        ex:equipment,
+        ex:hotel,
+        ex:meals,
+        ex:travel .
+
+ex:G4 a ex:Grade ;
+    rdfs:label "G4" ;
+    ex:mayClaim ex:client_entertainment,
+        ex:equipment,
+        ex:hotel,
+        ex:meals,
+        ex:travel .
+
+ex:G5 a ex:Grade ;
+    rdfs:label "G5" ;
+    ex:mayClaim ex:client_entertainment,
+        ex:equipment,
+        ex:hotel,
+        ex:meals,
+        ex:travel .
+
+ex:human a ex:Decision .
+
+ex:client_entertainment a ex:ExpenseType .
+
+ex:equipment a ex:ExpenseType .
+
+ex:hotel a ex:ExpenseType .
+
+ex:meals a ex:ExpenseType .
+
+ex:travel a ex:ExpenseType .
+

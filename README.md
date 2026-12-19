@@ -138,6 +138,51 @@ All on the 35 human past claims, scored against an answer key (which policy page
 
 Other things learned: Chroma's default distance is squared L2; MiniLM truncates at 256 tokens; a metadata filter is all-or-nothing and still returns the least-bad results with no warning; there is no fixed "good similarity" cutoff.
 
+## Where each fact lives
+
+A fact can sit in the ontology, in the retrieval index, or in the prompt.
+Putting it in the wrong one causes different bugs, so this is the reasoning:
+
+| Fact | Lives in | Why there |
+|---|---|---|
+| Spending limits (5 grades x 5 expense types) | Ontology, `ontology/expenses.ttl` | Exact numbers. They must be looked up, never recalled by a model. |
+| Which expense types a grade may claim at all | Ontology | A fixed-shape yes/no fact, queryable in one line of SPARQL. |
+| Flag to decision mapping (9 flags) | Ontology and `src/rules.py` | The rules enforce it, the ontology makes it queryable. `ontology/check_against_rules.py` proves the two agree. |
+| Policy wording and worked examples | Chroma, 63 section chunks | Paragraphs a human reviewer reads. Reducing them to short facts would throw away the reasoning. |
+| Employee grades and past claim outcomes | SQLite, read through the MCP server | Looked up exactly by id. No guessing and no similarity involved. |
+| Similar past claims, by wording | Chroma, `past_claims` collection | Only useful as "cases that look like this one", which is what vector search is for. |
+| What to extract from a claim, and to answer "unclear" instead of guessing | Prompt | Behaviour, not knowledge. |
+
+**Honest note.** For a project this small, `limits.csv` already does everything the
+ontology does, and the agent never reads the ontology at all. I built it to learn
+RDF and SPARQL, and to work out where each kind of fact belongs. It would start
+paying off with many more rules, or when people other than the author need to
+query them.
+
+## MCP server
+
+`mcp_server/server.py` exposes two read-only tools over a SQLite copy of the data:
+`get_employee(employee_id)` and `find_past_claims(expense_type, decision, limit)`.
+Tool names come from the function names, descriptions from the docstrings, and the
+input schemas from the type hints. Transport is stdio, so the client launches the
+server as a child process.
+
+`mcp_server/try_client.py` is a small client that does the whole exchange: handshake,
+`tools/list`, then `tools/call`. Run it to see what connecting actually involves.
+
+The SQLite query has a retry with backoff for `database is locked`. In a
+single-process read-only setup this never fires; it is defensive code, not
+something observed.
+
+```
+python -m mcp_server.build_db           # rebuild data/expenses.db from the CSVs
+python -m mcp_server.try_client         # connect and call both tools
+
+python -m ontology.build_ontology       # write ontology/expenses.ttl
+python -m ontology.query_ontology       # three SPARQL questions
+python -m ontology.check_against_rules  # ontology vs decide(): must agree
+```
+
 ## Limitations
 
 - Claims are generated from templates, so they are much more uniform than real claims. Template twins also make retrieval on the dev set look better than it would be in real life.
@@ -146,8 +191,4 @@ Other things learned: Chroma's default distance is squared L2; MiniLM truncates 
 - Fully Hinglish questions were not tested.
 - No production concerns: no authentication, no personal data handling, no monitoring.
 
-## Next
 
-- pytest tests and a GitHub Actions workflow
-- An MCP server over SQLite, with retries
-- A small ontology with rdflib
